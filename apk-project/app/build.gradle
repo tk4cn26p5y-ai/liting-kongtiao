@@ -1,0 +1,51 @@
+plugins {
+    id 'com.android.application'
+}
+
+// 固定签名：keystore/release.jks 存在时用它签名，保证每次编出来的 APK 能覆盖安装（记录不丢）
+def ksFile = rootProject.file('keystore/release.jks')
+def ksExists = ksFile.exists()
+
+android {
+    namespace 'com.liting.kongtiao'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.liting.kongtiao"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0.0"
+    }
+
+    signingConfigs {
+        if (ksExists) {
+            fixed {
+                storeFile ksFile
+                storePassword 'liting2027'
+                keyAlias 'liting'
+                keyPassword 'liting2027'
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled false
+            if (ksExists) signingConfig signingConfigs.fixed
+        }
+        release {
+            minifyEnabled false
+            if (ksExists) signingConfig signingConfigs.fixed
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+}
